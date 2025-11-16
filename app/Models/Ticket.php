@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\TicketStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
@@ -35,5 +36,29 @@ class Ticket extends Model implements HasMedia
     {
         $this->addMediaCollection('attachments')
             ->useDisk('public');
+    }
+
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['status'] ?? null, function (Builder $query, $status) {
+                $query->where('status', $status);
+            })
+            ->when($filters['email'] ?? null, function (Builder $query, $email) {
+                $query->whereHas('customer', function (Builder $query) use ($email) {
+                    $query->where('email', 'like', '%'.$email.'%');
+                });
+            })
+            ->when($filters['phone'] ?? null, function (Builder $query, $phone) {
+                $query->whereHas('customer', function (Builder $query) use ($phone) {
+                    $query->where('phone', 'like', '%'.$phone.'%');
+                });
+            })
+            ->when($filters['date_from'] ?? null, function (Builder $query, $dateFrom) {
+                $query->where('created_at', '>=', $dateFrom);
+            })
+            ->when($filters['date_to'] ?? null, function (Builder $query, $dateTo) {
+                $query->where('created_at', '<=', $dateTo);
+            });
     }
 }
