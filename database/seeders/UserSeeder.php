@@ -35,5 +35,9 @@ class UserSeeder extends Seeder
         );
 
         $manager->assignRole('manager');
+
+        // User::factory(3)->create()->each(function (User $user) {
+        //     $user->assignRole('manager');
+        // });
     }
 }
