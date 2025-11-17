@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
+use App\Contracts\TicketRepositoryInterface;
 use App\Enums\TicketStatus;
 use App\Models\Ticket;
-use App\Repositories\TicketRepository;
 use Illuminate\Http\UploadedFile;
 
 class TicketService
@@ -13,7 +13,7 @@ class TicketService
      * Create a new class instance.
      */
     public function __construct(
-        protected TicketRepository $ticketRepository
+        protected TicketRepositoryInterface $ticketRepository
     ) {}
 
     public function createTicket(array $data, array $files): Ticket
@@ -32,5 +32,10 @@ class TicketService
     public function updateTicketStatus(Ticket $ticket, TicketStatus $status): Ticket
     {
         return $this->ticketRepository->updateStatus($ticket, $status);
+    }
+
+    public function getStatistics(): array
+    {
+        return $this->ticketRepository->getStatistics();
     }
 }

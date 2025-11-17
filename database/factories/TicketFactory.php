@@ -25,6 +25,7 @@ class TicketFactory extends Factory
             'message' => fake()->paragraph(),
             'status' => fake()->randomElement(TicketStatus::cases()),
             'answered_at' => null,
+            'created_at' => now()->subDays(rand(0, 60)),
         ];
     }
 }

@@ -2,15 +2,18 @@
 
 namespace App\Repositories;
 
+use App\Contracts\TicketRepositoryInterface;
 use App\Enums\TicketStatus;
 use App\Models\Ticket;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
-class TicketRepository
+class TicketRepository implements TicketRepositoryInterface
 {
     public function create(array $data): Ticket
     {
-        return Ticket::create($data);
+        $ticket = Ticket::create($data);
+
+        return $ticket->fresh();
     }
 
     public function findById(int $id): ?Ticket
@@ -33,5 +36,14 @@ class TicketRepository
         $ticket->save();
 
         return $ticket;
+    }
+
+    public function getStatistics(): array
+    {
+        return [
+            'last_day' => Ticket::query()->createdLastDay()->count(),
+            'last_week' => Ticket::query()->createdLastWeek()->count(),
+            'last_month' => Ticket::query()->createdLastMonth()->count(),
+        ];
     }
 }

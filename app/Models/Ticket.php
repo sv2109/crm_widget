@@ -6,6 +6,7 @@ use App\Enums\TicketStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
@@ -60,5 +61,20 @@ class Ticket extends Model implements HasMedia
             ->when($filters['date_to'] ?? null, function (Builder $query, $dateTo) {
                 $query->where('created_at', '<=', $dateTo);
             });
+    }
+
+    public function scopeCreatedLastDay(Builder $query): Builder
+    {
+        return $query->where('created_at', '>=', Carbon::now()->subDay());
+    }
+
+    public function scopeCreatedLastWeek(Builder $query): Builder
+    {
+        return $query->where('created_at', '>=', Carbon::now()->subWeek());
+    }
+
+    public function scopeCreatedLastMonth(Builder $query): Builder
+    {
+        return $query->where('created_at', '>=', Carbon::now()->subMonth());
     }
 }
