@@ -59,7 +59,7 @@
             <div>
                 <label for="message" class="block text-sm font-medium text-gray-700 mb-1">Message<span
                         class="text-red-500">*</span></label>
-                <textarea name="message" id="message" rows="4" required
+                <textarea name="message" id="message" rows="2" required
                     class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
             </div>
             <div>

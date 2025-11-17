@@ -45,6 +45,11 @@ class Ticket extends Model implements HasMedia
             ->when($filters['status'] ?? null, function (Builder $query, $status) {
                 $query->where('status', $status);
             })
+            ->when($filters['name'] ?? null, function (Builder $query, $name) {
+                $query->whereHas('customer', function (Builder $query) use ($name) {
+                    $query->where('name', 'like', '%'.$name.'%');
+                });
+            })
             ->when($filters['email'] ?? null, function (Builder $query, $email) {
                 $query->whereHas('customer', function (Builder $query) use ($email) {
                     $query->where('email', 'like', '%'.$email.'%');

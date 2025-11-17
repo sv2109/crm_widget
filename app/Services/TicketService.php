@@ -7,6 +7,8 @@ use App\Enums\TicketStatus;
 use App\Models\Customer;
 use App\Models\Ticket;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Str;
 
 class TicketService
 {
@@ -31,7 +33,9 @@ class TicketService
         // Handle file attachments
         foreach ($files as $file) {
             /** @var UploadedFile $file */
-            $ticket->addMedia($file)->toMediaCollection('attachments');
+            $ticket->addMedia($file)
+                ->usingFileName(Str::uuid().'.'.$file->getClientOriginalExtension())
+                ->toMediaCollection('attachments');
         }
 
         return $ticket;
@@ -45,5 +49,10 @@ class TicketService
     public function getStatistics(): array
     {
         return $this->ticketRepository->getStatistics();
+    }
+
+    public function paginateWithFilters(array $filters): LengthAwarePaginator
+    {
+        return $this->ticketRepository->paginateWithFilters($filters);
     }
 }
