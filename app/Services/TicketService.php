@@ -23,7 +23,7 @@ class TicketService
     {
         $customer = Customer::firstOrCreate(
             ['email' => $data['email']],
-            ['name' => $data['name'], 'phone' => $data['phone']]
+            ['name' => $data['name'] ?? null, 'phone' => $data['phone'] ?? null]
         );
 
         $data['customer_id'] = $customer->id;
