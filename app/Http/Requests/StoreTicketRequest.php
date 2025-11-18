@@ -57,15 +57,30 @@ class StoreTicketRequest extends FormRequest
 
             $email = $this->input('email');
 
-            $customerExists = Customer::where('email', $email)->exists();
+            $customer = Customer::where('email', $email)->first();
 
-            if (! $customerExists) {
+            if (! $customer) {
+
                 if (! $this->filled('name')) {
                     $validator->errors()->add('name', 'Name is required for new customer.');
                 }
 
                 if (! $this->filled('phone')) {
                     $validator->errors()->add('phone', 'Phone is required for new customer.');
+                }
+
+            } else {
+
+                // Customer exists, check time restriction for ticket creation (24 hours)
+                $lastTicket = $customer->tickets()
+                    ->latest('created_at')
+                    ->first();
+
+                if ($lastTicket && $lastTicket->created_at->gt(now()->subDay())) {
+                    $validator->errors()->add(
+                        'email',
+                        'You can submit only one ticket per 24 hours.'
+                    );
                 }
             }
         });
