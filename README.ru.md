@@ -2,12 +2,17 @@
 
 Мини-CRM система для сбора и обработки заявок с сайта через универсальный виджет, реализованная на Laravel.
 
+## Live demo
+
+-   Widget page (публичная форма): https://widget.sv2109.com/
+-   Dashboard (логин: manager@example.com пароль: password): https://widget.sv2109.com/login
+
 ## Требования
 
-- PHP 8.1+ (проект ориентирован на Laravel 12 / PHP 8.4)
-- Composer
-- Node.js и npm (для сборки фронтенда / Vite)
-- СУБД (MySQL/PostgreSQL/SQLite)
+-   PHP 8.1+ (проект ориентирован на Laravel 12 / PHP 8.4)
+-   Composer
+-   Node.js и npm (для сборки фронтенда / Vite)
+-   СУБД (MySQL/PostgreSQL/SQLite)
 
 ## Установка и запуск
 
@@ -69,18 +74,18 @@ php artisan serve
 
 После выполнения `php artisan migrate --seed` будут созданы пользователи с ролями:
 
-- Администратор:
-  - E-mail: `admin@example.com`
-  - Пароль: `password`
-- Менеджер:
-  - E-mail: `manager@example.com`
-  - Пароль: `password`
+-   Администратор:
+    -   E-mail: `admin@example.com`
+    -   Пароль: `password`
+-   Менеджер:
+    -   E-mail: `manager@example.com`
+    -   Пароль: `password`
 
 Вход в панель управления: `http://127.0.0.1:8000/login`
 
 После авторизации (роль `admin` или `manager`) доступен дашборд:
 
-- Дашборд заявок: `http://127.0.0.1:8000/dashboard`
+-   Дашборд заявок: `http://127.0.0.1:8000/dashboard`
 
 Также в базе создаются тестовые клиенты и тикеты (через `CustomerSeeder` и `TicketSeeder`).
 
@@ -88,36 +93,47 @@ php artisan serve
 
 ### Веб-интерфейс
 
-- Главная страница с примером виджета: `/`
-- Страница виджета: `/widget`
-- Панель управления заявками (для `admin`/`manager`): `/dashboard`
-- Просмотр заявки: `/tickets/{ticket}`
-- Обновление статуса заявки (PATCH): `/tickets/{ticket}/status`
+-   Главная страница с примером виджета: `/`
+-   Страница виджета: `/widget`
+-   Панель управления заявками (для `admin`/`manager`): `/dashboard`
+-   Просмотр заявки: `/tickets/{ticket}`
+-   Обновление статуса заявки (PATCH): `/tickets/{ticket}/status`
 
 ### Виджет
 
 Виджет представляет собой отдельную Blade-страницу `resources/views/widget.blade.php` с формой отправки заявки через AJAX.
 
 Поля формы:
-- `email` (обязательное поле)
-- `name` (для нового клиента)
-- `phone` (для нового клиента, формат E.164)
-- `subject` (обязательное поле)
-- `message` (обязательное поле)
-- `attachments[]` (опционально, несколько файлов)
+
+-   `email` (обязательное поле)
+-   `name` (для нового клиента)
+-   `phone` (для нового клиента, формат E.164)
+-   `subject` (обязательное поле)
+-   `message` (обязательное поле)
+-   `attachments[]` (опционально, несколько файлов)
 
 JS-код внутри виджета отправляет данные на API `POST /api/tickets` с использованием `fetch`, обрабатывает ответы, показывает сообщения об ошибках и об успешной отправке.
 
 #### Пример встраивания виджета через iframe
 
 ```html
-<iframe src="https://your-domain.com/widget" width="400" height="650" frameborder="0"></iframe>
+<iframe
+    src="https://your-domain.com/widget"
+    width="400"
+    height="650"
+    frameborder="0"
+></iframe>
 ```
 
 Для локальной разработки:
 
 ```html
-<iframe src="http://127.0.0.1:8000/widget" width="400" height="650" frameborder="0"></iframe>
+<iframe
+    src="http://127.0.0.1:8000/widget"
+    width="400"
+    height="650"
+    frameborder="0"
+></iframe>
 ```
 
 На главной странице (`/resources/views/welcome.blade.php`) уже есть пример вставки виджета.
@@ -128,24 +144,27 @@ JS-код внутри виджета отправляет данные на API
 
 ### Создание заявки
 
-- Метод: `POST`
-- URL: `/api/tickets`
+-   Метод: `POST`
+-   URL: `/api/tickets`
 
 #### Обязательные поля
 
 Для существующего клиента (email уже есть в базе):
-- `email` — строка, валидный email
-- `subject` — строка, тема обращения
+
+-   `email` — строка, валидный email
+-   `subject` — строка, тема обращения
 
 Для нового клиента (email отсутствует в базе):
-- `email` — строка, валидный email
-- `name` — строка, имя клиента
-- `phone` — строка в формате E.164 (валидируется через `propaganistas/laravel-phone`)
-- `subject` — строка, тема обращения
+
+-   `email` — строка, валидный email
+-   `name` — строка, имя клиента
+-   `phone` — строка в формате E.164 (валидируется через `propaganistas/laravel-phone`)
+-   `subject` — строка, тема обращения
 
 Дополнительные поля:
-- `message` — текст сообщения
-- `attachments[]` — массив файлов (jpg, jpeg, png, pdf, doc, docx), размером до 2 МБ каждый
+
+-   `message` — текст сообщения
+-   `attachments[]` — массив файлов (jpg, jpeg, png, pdf, doc, docx), размером до 2 МБ каждый
 
 #### Ограничение на частоту отправки
 
@@ -172,13 +191,13 @@ curl -X POST "https://your-domain.com/api/tickets" \
 
 ```json
 {
-  "data": {
-    "id": 1,
-    "customer_id": 3,
-    "subject": "Need help",
-    "message": "I have an issue",
-    "status": "new"
-  }
+    "data": {
+        "id": 1,
+        "customer_id": 3,
+        "subject": "Need help",
+        "message": "I have an issue",
+        "status": "new"
+    }
 }
 ```
 
@@ -186,26 +205,28 @@ curl -X POST "https://your-domain.com/api/tickets" \
 
 ```json
 {
-  "message": "The given data was invalid.",
-  "errors": {
-    "email": ["The email field is required."],
-    "phone": ["The phone number should be in valid format (E.164) example: +1234567890."]
-  }
+    "message": "The given data was invalid.",
+    "errors": {
+        "email": ["The email field is required."],
+        "phone": [
+            "The phone number should be in valid format (E.164) example: +1234567890."
+        ]
+    }
 }
 ```
 
 ### Статистика заявок
 
-- Метод: `GET`
-- URL: `/api/tickets/statistics`
+-   Метод: `GET`
+-   URL: `/api/tickets/statistics`
 
 Возвращает количество заявок за разные периоды, рассчитанных через Eloquent scopes в модели `Ticket` (`createdLastDay`, `createdLastWeek`, `createdLastMonth`).
 
 ```json
 {
-  "last_day": 1,
-  "last_week": 5,
-  "last_month": 20
+    "last_day": 1,
+    "last_week": 5,
+    "last_month": 20
 }
 ```
 
@@ -213,13 +234,13 @@ curl -X POST "https://your-domain.com/api/tickets" \
 
 Для пользователей с ролями `admin` и `manager` доступен интерфейс управления тикетами:
 
-- Список заявок: `/dashboard`
-  - Фильтры: статус, имя, email, телефон, дата от/до.
-- Просмотр конкретной заявки: `/tickets/{ticket}`
-  - Отображается клиент, текст сообщения, статус, дата и прикреплённые файлы с возможностью скачивания.
-- Изменение статуса заявки:
-  - Маршрут: `PATCH /tickets/{ticket}/status`
-  - Поле: `status` (одно из `new`, `in_progress`, `done`)
+-   Список заявок: `/dashboard`
+    -   Фильтры: статус, имя, email, телефон, дата от/до.
+-   Просмотр конкретной заявки: `/tickets/{ticket}`
+    -   Отображается клиент, текст сообщения, статус, дата и прикреплённые файлы с возможностью скачивания.
+-   Изменение статуса заявки:
+    -   Маршрут: `PATCH /tickets/{ticket}/status`
+    -   Поле: `status` (одно из `new`, `in_progress`, `done`)
 
 Доступ к этим маршрутам ограничен middleware-ом `auth` и ролями `admin|manager` (через `spatie/laravel-permission`).
 
@@ -228,12 +249,13 @@ curl -X POST "https://your-domain.com/api/tickets" \
 Для проверки основной функциональности реализованы feature-тесты в `tests/Feature/TicketTest.php`.
 
 Покрыто:
-- Создание клиента и тикета через API, если клиента не существует.
-- Создание тикета для существующего клиента без дублирования.
-- Получение статистики заявок.
-- Доступ к дашборду для ролей `admin` и `manager`, редирект гостя.
-- Просмотр страницы тикета админом и редирект гостя.
-- Обновление статуса тикета админом, запрет изменения статуса для гостя.
+
+-   Создание клиента и тикета через API, если клиента не существует.
+-   Создание тикета для существующего клиента без дублирования.
+-   Получение статистики заявок.
+-   Доступ к дашборду для ролей `admin` и `manager`, редирект гостя.
+-   Просмотр страницы тикета админом и редирект гостя.
+-   Обновление статуса тикета админом, запрет изменения статуса для гостя.
 
 Запуск тестов:
 
@@ -243,29 +265,29 @@ php artisan test --filter=TicketTest
 
 ## Основные технологии и библиотеки
 
-- **Laravel** — основной фреймворк (структура MVC, FormRequest, ресурсы, сервис-контейнер и т.д.).
-- **spatie/laravel-permission** — управление ролями и правами (`admin`, `manager`).
-- **spatie/laravel-medialibrary** — работа с файлами, привязка вложений к тикетам (`Ticket` реализует `HasMedia`).
-- **propaganistas/laravel-phone** — валидация и приведение номера телефона к формату E.164.
-- **Laravel Pint** — автоформатирование кода (PSR-12).
+-   **Laravel** — основной фреймворк (структура MVC, FormRequest, ресурсы, сервис-контейнер и т.д.).
+-   **spatie/laravel-permission** — управление ролями и правами (`admin`, `manager`).
+-   **spatie/laravel-medialibrary** — работа с файлами, привязка вложений к тикетам (`Ticket` реализует `HasMedia`).
+-   **propaganistas/laravel-phone** — валидация и приведение номера телефона к формату E.164.
+-   **Laravel Pint** — автоформатирование кода (PSR-12).
 
 ## Краткая архитектура
 
-- Модели: `User`, `Customer`, `Ticket` (+ enum `TicketStatus`).
-- Сервисы и репозитории:
-  - `TicketRepositoryInterface` / `TicketRepository` — доступ к данным тикетов.
-  - `TicketService` — бизнес-логика создания тикетов, обновления статуса, статистики.
-- Контроллеры:
-  - `App\\Http\\Controllers\\Api\\TicketController` — REST API для создания тикетов и получения статистики.
-  - `App\\Http\\Controllers\\Dushboard` — дашборд заявок.
-  - `App\\Http\\Controllers\\TicketController` — просмотр тикета и изменение статуса.
-- Валидация:
-  - `StoreTicketRequest` — для создания тикета через API (включая проверку ограничения 1 тикет в 24 часа).
-  - `UpdateStatusTicketRequest` — для изменения статуса тикета.
-- Представления:
-  - `resources/views/widget.blade.php` — виджет для встраивания.
-  - `resources/views/dashboard.blade.php` — список заявок и фильтры.
-  - `resources/views/tickets/show.blade.php` — страница отдельного тикета.
+-   Модели: `User`, `Customer`, `Ticket` (+ enum `TicketStatus`).
+-   Сервисы и репозитории:
+    -   `TicketRepositoryInterface` / `TicketRepository` — доступ к данным тикетов.
+    -   `TicketService` — бизнес-логика создания тикетов, обновления статуса, статистики.
+-   Контроллеры:
+    -   `App\\Http\\Controllers\\Api\\TicketController` — REST API для создания тикетов и получения статистики.
+    -   `App\\Http\\Controllers\\Dushboard` — дашборд заявок.
+    -   `App\\Http\\Controllers\\TicketController` — просмотр тикета и изменение статуса.
+-   Валидация:
+    -   `StoreTicketRequest` — для создания тикета через API (включая проверку ограничения 1 тикет в 24 часа).
+    -   `UpdateStatusTicketRequest` — для изменения статуса тикета.
+-   Представления:
+    -   `resources/views/widget.blade.php` — виджет для встраивания.
+    -   `resources/views/dashboard.blade.php` — список заявок и фильтры.
+    -   `resources/views/tickets/show.blade.php` — страница отдельного тикета.
 
 ## Пример быстрого старта
 
@@ -284,12 +306,12 @@ npm run dev
 
 3. Зайти как менеджер:
 
-- `http://127.0.0.1:8000/login`
-- email: `manager@example.com`
-- password: `password`
+-   `http://127.0.0.1:8000/login`
+-   email: `manager@example.com`
+-   password: `password`
 
 4. Открыть виджет:
 
-- `http://127.0.0.1:8000/widget`
+-   `http://127.0.0.1:8000/widget`
 
 Или встроить его на любую HTML-страницу через `iframe` (как указано выше).

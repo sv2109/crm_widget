@@ -55,7 +55,7 @@ paths:
                 - email
                 - subject
       responses:
-        '201':
+        "201":
           description: Ticket successfully created
           content:
             application/json:
@@ -63,8 +63,8 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: '#/components/schemas/Ticket'
-        '422':
+                    $ref: "#/components/schemas/Ticket"
+        "422":
           description: Validation error
           content:
             application/json:
@@ -88,7 +88,7 @@ paths:
       tags:
         - Tickets
       responses:
-        '200':
+        "200":
           description: Successful response with aggregated ticket statistics
           content:
             application/json:
