@@ -1,59 +1,296 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+## Mini CRM Widget (Laravel)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Mini CRM system for collecting and processing support requests from a website via an embeddable widget, built with Laravel.
 
-## About Laravel
+## Requirements
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.1+ (project targets Laravel 12 / PHP 8.4)
+- Composer
+- Node.js and npm (for frontend build / Vite)
+- Database (MySQL/PostgreSQL/SQLite)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Installation & setup
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Install PHP dependencies:
 
-## Learning Laravel
+```bash
+composer install
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+2. Install JS dependencies:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+npm install
+```
 
-## Laravel Sponsors
+3. Copy `.env.example` to `.env` and configure your database connection:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+cp .env.example .env
+```
 
-### Premium Partners
+In the `.env` file set `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+4. Generate application key:
 
-## Contributing
+```bash
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+5. Run migrations and seeders:
 
-## Code of Conduct
+```bash
+php artisan migrate --seed
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+This will create the database schema, roles, users, customers and tickets.
 
-## Security Vulnerabilities
+6. Build frontend assets (for the widget and admin panel):
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+npm run build
+```
 
-## License
+For local development you can use:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+npm run dev
+```
+
+7. Start the Laravel development server:
+
+```bash
+php artisan serve
+```
+
+By default the app will be available at `http://127.0.0.1:8000`.
+
+## Test data & admin access
+
+After running `php artisan migrate --seed` the following users will be created:
+
+- Administrator:
+  - E-mail: `admin@example.com`
+  - Password: `password`
+- Manager:
+  - E-mail: `manager@example.com`
+  - Password: `password`
+
+Login page: `http://127.0.0.1:8000/login`
+
+After authentication (role `admin` or `manager`) the dashboard is available at:
+
+- Tickets dashboard: `http://127.0.0.1:8000/dashboard`
+
+Sample customers and tickets are created by `CustomerSeeder` and `TicketSeeder`.
+
+## Routes & functionality
+
+### Web UI
+
+- Home page with widget example: `/`
+- Widget page: `/widget`
+- Tickets management dashboard (for `admin` / `manager`): `/dashboard`
+- View single ticket: `/tickets/{ticket}`
+- Update ticket status (PATCH): `/tickets/{ticket}/status`
+
+### Widget
+
+The widget is a dedicated Blade view `resources/views/widget.blade.php` with a feedback form submitted via AJAX.
+
+Form fields:
+- `email` (required)
+- `name` (for a new customer)
+- `phone` (for a new customer, E.164 format)
+- `subject` (required)
+- `message` (required)
+- `attachments[]` (optional, multiple files)
+
+JavaScript inside the widget sends data to the API `POST /api/tickets` using `fetch`, handles validation errors and success messages.
+
+#### Embedding the widget via iframe
+
+```html
+<iframe src="https://your-domain.com/widget" width="400" height="650" frameborder="0"></iframe>
+```
+
+For local development:
+
+```html
+<iframe src="http://127.0.0.1:8000/widget" width="400" height="650" frameborder="0"></iframe>
+```
+
+The home page view (`resources/views/welcome.blade.php`) already contains a sample iframe snippet.
+
+## API
+
+All API endpoints return JSON. Validation is handled by `FormRequest` classes, ticket responses use `TicketResource`.
+
+### Create ticket
+
+- Method: `POST`
+- URL: `/api/tickets`
+
+#### Required fields
+
+For an existing customer (email already in the database):
+- `email` — valid email string
+- `subject` — ticket subject
+
+For a new customer (email not found in the database):
+- `email` — valid email string
+- `name` — customer name
+- `phone` — phone number in E.164 format (validated via `propaganistas/laravel-phone`)
+- `subject` — ticket subject
+
+Optional fields:
+- `message` — ticket message text
+- `attachments[]` — array of files (jpg, jpeg, png, pdf, doc, docx), max 2MB per file
+
+#### Rate limit (1 ticket per 24 hours)
+
+For each customer (by email) the system enforces: no more than one ticket per 24 hours.
+If a ticket has already been created for this email in the last 24 hours, the API returns a 422 validation error with message:
+
+> You can submit only one ticket per 24 hours.
+
+#### Example request (cURL)
+
+```bash
+curl -X POST "https://your-domain.com/api/tickets" \
+  -H "Accept: application/json" \
+  -F "email=test@example.com" \
+  -F "name=Test User" \
+  -F "phone=+380631234567" \
+  -F "subject=Need help" \
+  -F "message=I have an issue" \
+  -F "attachments[]=@/path/to/file1.pdf" \
+  -F "attachments[]=@/path/to/screenshot.png"
+```
+
+#### Example successful response (201)
+
+```json
+{
+  "data": {
+    "id": 1,
+    "customer_id": 3,
+    "subject": "Need help",
+    "message": "I have an issue",
+    "status": "new"
+  }
+}
+```
+
+On validation errors the API returns 422 with structure:
+
+```json
+{
+  "message": "The given data was invalid.",
+  "errors": {
+    "email": ["The email field is required."],
+    "phone": ["The phone number should be in valid format (E.164) example: +1234567890."]
+  }
+}
+```
+
+### Ticket statistics
+
+- Method: `GET`
+- URL: `/api/tickets/statistics`
+
+Returns the number of tickets created in different time ranges, using Eloquent scopes on the `Ticket` model (`createdLastDay`, `createdLastWeek`, `createdLastMonth`).
+
+```json
+{
+  "last_day": 1,
+  "last_week": 5,
+  "last_month": 20
+}
+```
+
+## Admin panel (ticket management)
+
+For users with roles `admin` and `manager`, the admin UI provides:
+
+- Tickets list: `/dashboard`
+  - Filters: status, name, email, phone, date from/to.
+- Single ticket view: `/tickets/{ticket}`
+  - Shows customer info, message, status, created date and attachments with download links.
+- Change ticket status:
+  - Route: `PATCH /tickets/{ticket}/status`
+  - Field: `status` (one of `new`, `in_progress`, `done`)
+
+Access is restricted by `auth` middleware and `role:admin|manager` (via `spatie/laravel-permission`).
+
+## Tests
+
+Core functionality is covered by feature tests in `tests/Feature/TicketTest.php`.
+
+Covered scenarios:
+- Creating a customer and ticket via API when the customer does not yet exist.
+- Creating a ticket for an existing customer without duplicating the customer record.
+- Retrieving tickets statistics.
+- Dashboard access for `admin` and `manager`, redirect for guests.
+- Viewing a ticket page as admin and redirect for guests.
+- Updating ticket status as admin, and preventing status updates for guests.
+
+Run tests:
+
+```bash
+php artisan test --filter=TicketTest
+```
+
+## Key technologies & libraries
+
+- **Laravel** — core framework (MVC, FormRequest, Resources, service container, etc.).
+- **spatie/laravel-permission** — roles and permissions management (`admin`, `manager`).
+- **spatie/laravel-medialibrary** — file handling and attachments linked to tickets (`Ticket` implements `HasMedia`).
+- **propaganistas/laravel-phone** — phone validation and normalization to E.164 format.
+- **Laravel Pint** — automatic code formatting (PSR-12).
+
+## High-level architecture
+
+- Models: `User`, `Customer`, `Ticket` (+ enum `TicketStatus`).
+- Services & repositories:
+  - `TicketRepositoryInterface` / `TicketRepository` — data access for tickets.
+  - `TicketService` — business logic for ticket creation, status updates and statistics.
+- Controllers:
+  - `App\\Http\\Controllers\\Api\\TicketController` — REST API for tickets (create & statistics).
+  - `App\\Http\\Controllers\\Dushboard` — tickets dashboard.
+  - `App\\Http\\Controllers\\TicketController` — ticket view and status update.
+- Validation:
+  - `StoreTicketRequest` — API validation for ticket creation (including 1 ticket per 24 hours rule).
+  - `UpdateStatusTicketRequest` — validation for ticket status updates.
+- Views:
+  - `resources/views/widget.blade.php` — embeddable widget.
+  - `resources/views/dashboard.blade.php` — tickets list with filters.
+  - `resources/views/tickets/show.blade.php` — single ticket page.
+
+## Quick start
+
+1. Run migrations and seeders:
+
+```bash
+php artisan migrate --seed
+```
+
+2. Start the dev server and frontend build:
+
+```bash
+php artisan serve
+npm run dev
+```
+
+3. Log in as manager:
+
+- `http://127.0.0.1:8000/login`
+- email: `manager@example.com`
+- password: `password`
+
+4. Open the widget:
+
+- `http://127.0.0.1:8000/widget`
+
+Or embed it into any HTML page using the iframe snippet above.
+

@@ -1,0 +1,129 @@
+openapi: 3.0.0
+info:
+  title: Mini CRM Widget API
+  version: 1.0.0
+  description: |
+    API for the mini CRM widget.
+
+    Contains endpoints for creating support tickets and retrieving ticket statistics.
+servers:
+  - url: https://your-domain.com
+    description: Production
+  - url: http://127.0.0.1:8000
+    description: Local
+
+paths:
+  /api/tickets:
+    post:
+      summary: Create a support ticket
+      description: >-
+        Creates a ticket for a new or existing customer.
+        For a new customer, name and phone are required.
+        Limitation: no more than one ticket per 24 hours for the same email.
+      tags:
+        - Tickets
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  description: Customer email
+                name:
+                  type: string
+                  description: Customer name (required for a new customer)
+                phone:
+                  type: string
+                  description: Customer phone in E.164 format (required for a new customer)
+                subject:
+                  type: string
+                  description: Ticket subject
+                message:
+                  type: string
+                  description: Ticket message content
+                attachments[]:
+                  type: array
+                  description: Attachments (jpg, jpeg, png, pdf, doc, docx)
+                  items:
+                    type: string
+                    format: binary
+              required:
+                - email
+                - subject
+      responses:
+        '201':
+          description: Ticket successfully created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Ticket'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: The given data was invalid.
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+
+  /api/tickets/statistics:
+    get:
+      summary: Get ticket statistics
+      description: Returns the number of tickets created in the last day, week and month.
+      tags:
+        - Tickets
+      responses:
+        '200':
+          description: Successful response with aggregated ticket statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  last_day:
+                    type: integer
+                    example: 1
+                  last_week:
+                    type: integer
+                    example: 5
+                  last_month:
+                    type: integer
+                    example: 20
+
+components:
+  schemas:
+    Ticket:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        customer_id:
+          type: integer
+          example: 3
+        subject:
+          type: string
+          example: Need help
+        message:
+          type: string
+          example: I have an issue
+        status:
+          type: string
+          description: Ticket status
+          enum: [new, in_progress, done]
+          example: new
