@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::post('/ticket/store', [TicketController::class, 'store'])
-    ->name('ticket.store');
+Route::post('/tickets', [TicketController::class, 'store'])
+    ->name('tickets.store');
 
-Route::get('/ticket/statistics', [TicketController::class, 'statistics'])
-    ->name('ticket.statistics');
+Route::get('/tickets/statistics', [TicketController::class, 'statistics'])
+    ->name('tickets.statistics');

@@ -41,7 +41,7 @@ class TicketTest extends TestCase
 
         $this->assertDatabaseMissing('customers', ['email' => $payload['email']]);
 
-        $response = $this->postJson('/api/ticket/store', $payload);
+        $response = $this->postJson('/api/tickets', $payload);
         $response->assertStatus(201);
 
         $this->assertDatabaseHas('customers', [
@@ -70,7 +70,7 @@ class TicketTest extends TestCase
             'message' => 'Some body',
         ];
 
-        $response = $this->postJson('/api/ticket/store', $payload);
+        $response = $this->postJson('/api/tickets', $payload);
 
         $response->assertStatus(201);
 
@@ -90,7 +90,7 @@ class TicketTest extends TestCase
         Ticket::factory()->create(['customer_id' => $customer->id, 'created_at' => now()->subDays(5)]);
         Ticket::factory()->create(['customer_id' => $customer->id, 'created_at' => now()]);
 
-        $response = $this->getJson('/api/ticket/statistics');
+        $response = $this->getJson('/api/tickets/statistics');
 
         $response->assertOk();
 

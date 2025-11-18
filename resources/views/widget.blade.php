@@ -87,7 +87,7 @@
             document.getElementById('errors').classList.add('hidden');
 
             try {
-                const response = await fetch('/api/ticket/store', {
+                const response = await fetch('/api/tickets', {
                     method: 'POST',
                     body: formData,
                     headers: {

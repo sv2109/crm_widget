@@ -6,7 +6,7 @@ use App\Enums\TicketStatus;
 use App\Services\TicketService;
 use Illuminate\Http\Request;
 
-class Dushboard extends Controller
+class Dashboard extends Controller
 {
     /**
      * Handle the incoming request.
